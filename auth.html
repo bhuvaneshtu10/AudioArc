@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in · AudioArc</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px 14px;font:16px/1.5 system-ui,sans-serif;color:#201b48;background:radial-gradient(ellipse at 0 0,#ff98a7,transparent 52%),radial-gradient(ellipse at 100% 94%,#51dbcc,transparent 50%),radial-gradient(ellipse at 70% 45%,#a498ff,transparent 55%),#e9eaff}
+main{background:#ffffffed;width:min(100%,420px);border-radius:28px;box-shadow:0 25px 80px #28225d24;padding:clamp(22px,6vw,42px);text-align:center}
+a{color:#4c407b;text-underline-offset:4px}
+.brand{display:inline-flex;gap:9px;align-items:center;text-decoration:none;font-size:21px;font-weight:800;letter-spacing:-.7px;color:inherit}
+h1{margin:18px 0 22px;letter-spacing:-1px;font-size:30px}
+button,input{font:inherit;color:inherit;width:100%;border:1px solid #cbc9df;border-radius:12px;padding:12px;background:white}
+button{font-weight:650;cursor:pointer}button:hover{filter:brightness(.96)}
+button:disabled{opacity:.65;cursor:wait}
+label{display:block;text-align:left;font-size:14px;font-weight:600;margin-bottom:16px}
+input{display:block;font-weight:400;font-size:16px;margin-top:5px}
+:focus-visible{outline:3px solid #7565df;outline-offset:2px}
+#submit{background:#302568;color:white;border:0;margin-top:4px}
+#google{display:flex;align-items:center;justify-content:center;gap:10px}
+hr{border:0;background:#dedcea;height:1px;flex:1}
+.sep{display:flex;align-items:center;gap:14px;margin:18px 0;color:#645f80;font-size:13px}
+#toggle{background:none;border:none;color:#5141a5;width:auto;padding:4px}
+footer,#status{font-size:14px;margin-top:18px}
+#status:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#302568"/><path d="M7 15v4m5-9v14m5-18v22m5-16v10m5-7v4" stroke="#82efe0" stroke-width="3" stroke-linecap="round"/></svg>AudioArc</a>
+<h1 id="heading">Welcome back</h1>
+<button id="google" disabled><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M23 12q0-1-.2-2H12v4.5h6.2q-.5 2-2.3 3.2l3.7 2.8Q23 17.5 23 12"/><path fill="#34a853" d="M19.6 20.5 16 17.6A7 7 0 0 1 5.5 14L1.7 17a11.5 11.5 0 0 0 17.9 3.5"/><path fill="#fbbc05" d="M5.5 14a7 7 0 0 1 0-4L1.7 7a11.5 11.5 0 0 0 0 10"/><path fill="#ea4335" d="M1.7 7l3.8 3A7 7 0 0 1 16.6 7L20 3.6A11.5 11.5 0 0 0 1.7 7"/></svg>Continue with Google</button>
+<div class="sep"><hr>or use email<hr></div>
+<form id="credentials" method="post">
+<label>Email address<input id="email" type="email" required autocomplete="username" placeholder="you@example.com"></label>
+<label>Password<input id="password" type="password" required autocomplete="current-password"></label>
+<button id="submit" disabled>Sign in</button>
+</form>
+<div role="status" id="status">Connecting…</div>
+<footer><span id="prompt">New to AudioArc?</span> <button id="toggle" disabled>Create account</button>
+<div><a href="/">Continue as guest</a></div></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/client.js"></script>
+<script>
+const el = id => document.getElementById(id)
+let signup = false
+const message = text => el('status').textContent = text
+function busy(value) {
+  document.querySelectorAll('button').forEach(button => button.disabled = value)
+}
+const redirectTo = location.origin + '/'
+if (!supabaseClient) {
+  message('Sign-in could not load. Please refresh the page.')
+} else {
+  busy(false)
+  message(location.search.includes('error=') ? 'Sign-in was interrupted or the link expired. Please try again.' : '')
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (session) location.replace('/')
+  })
+}
+el('toggle').onclick = () => {
+  signup = !signup
+  el('heading').textContent = signup ? 'Create your account' : 'Welcome back'
+  el('submit').textContent = signup ? 'Create account' : 'Sign in'
+  el('prompt').textContent = signup ? 'Already registered?' : 'New to AudioArc?'
+  el('toggle').textContent = signup ? 'Sign in' : 'Create account'
+  el('password').autocomplete = signup ? 'new-password' : 'current-password'
+  el('password').minLength = signup ? 6 : 1
+  el('password').value = ''
+  message('')
+}
+async function run(action) {
+  busy(true)
+  message('Connecting…')
+  try { await action() }
+  catch (error) { message(error.message || 'Unable to connect. Please try again.') }
+  finally { busy(false) }
+}
+el('credentials').onsubmit = event => {
+  event.preventDefault()
+  run(async () => {
+    const email = el('email').value.trim()
+    const password = el('password').value
+    const {data,error} = signup
+      ? await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:redirectTo}})
+      : await supabaseClient.auth.signInWithPassword({email,password})
+    if (error) throw error
+    if (!data.session) {
+      el('password').value = ''
+      message('Check your inbox for a confirmation link. If you already have an account, sign in.')
+    }
+  })
+}
+el('google').onclick = () => run(async () => {
+  const response = await fetch(supabaseUrl + '/auth/v1/settings', {
+    headers:{apikey:supabaseKey}, cache:'no-store'
+  })
+  if (response.ok && !(await response.json()).external?.google) {
+    message('Google sign-in is unavailable right now. Please use email and password.')
+    return
+  }
+  if (!response.ok) throw new Error('Unable to connect to Google sign-in. Please try again.')
+  const {error} = await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo}})
+  if (error) throw error
+})
+</script>
+</body>
+</html>
