@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AudioArc</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9eaff;--ink:#1c1840;--soft:#514d78;--glass:rgba(255,255,255,.45);--edge:rgba(255,255,255,.8);--a:#ff7a8a;--b:#38c6c0;--c:#8b7bff;--btn:#2b2366;--btnink:#fff;--sheet:rgba(245,244,255,.92);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141033;--ink:#f4f2ff;--soft:#bbb6e0;--glass:rgba(255,255,255,.09);--edge:rgba(255,255,255,.2);--a:#d9456b;--b:#14857f;--c:#5b45d6;--btn:#ffd36e;--btnink:#241a00;--sheet:rgba(34,28,76,.94)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141033;--ink:#f4f2ff;--soft:#bbb6e0;--glass:rgba(255,255,255,.09);--edge:rgba(255,255,255,.2);--a:#d9456b;--b:#14857f;--c:#5b45d6;--btn:#ffd36e;--btnink:#241a00;--sheet:rgba(34,28,76,.94)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+.orbs{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.orbs i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.75}
+.orbs i:nth-child(1){background:var(--a);top:-20vmax;left:-15vmax}
+.orbs i:nth-child(2){background:var(--b);bottom:-25vmax;right:-12vmax}
+.orbs i:nth-child(3){background:var(--c);top:30%;left:45%;width:35vmax;height:35vmax}
+main{max-width:44rem;margin:auto;padding:1.25rem 1rem 3rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+h1{font-size:clamp(1.8rem,6vw,2.6rem);font-weight:800;margin:0;letter-spacing:-.02em}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:28px;backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);box-shadow:0 20px 50px rgba(20,10,70,.18)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--edge);background:var(--glass);border-radius:99px;padding:.6rem 1.15rem;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.primary{background:var(--btn);color:var(--btnink);border-color:transparent;padding:.85rem 2rem;font-size:1.1rem}
+#gear{width:3rem;height:3rem;padding:0;font-size:1.4rem}
+.pick{display:flex;align-items:center;gap:.75rem;margin:1.25rem 0;font-weight:600}
+select{flex:1;font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:.7rem .9rem;cursor:pointer;backdrop-filter:blur(22px)}
+select option{background:var(--bg);color:var(--ink)}
+select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.stage{padding:1.25rem;text-align:center}
+.reel{height:19.5rem;overflow:hidden;position:relative;-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.reel div div{height:6.5rem;display:flex;align-items:center;justify-content:center;font-size:clamp(1.15rem,4.4vw,1.7rem);font-weight:600;line-height:1.25;padding:0 .5rem}
+.window{position:relative}
+.window::after{content:"";position:absolute;left:0;right:0;top:6.5rem;height:6.5rem;border:2px solid var(--edge);border-radius:20px;background:var(--glass);z-index:-1}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-top:1rem}
+#timerView h2{font-size:clamp(1.4rem,5vw,2rem);margin:.5rem 0;line-height:1.25}
+#clock{font-size:clamp(4.5rem,22vw,8rem);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.bar{height:10px;border-radius:9px;background:var(--glass);border:1px solid var(--edge);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--btn)}
+p{color:var(--soft)}
+dialog{color:var(--ink);background:var(--sheet);width:min(24rem,92vw);padding:1.5rem}
+dialog::backdrop{background:rgba(10,5,35,.45);backdrop-filter:blur(4px)}
+dialog h2{margin:0 0 1rem}
+dialog label{display:flex;justify-content:space-between;align-items:center;margin:.8rem 0;gap:1rem}
+dialog input[type=number]{width:4.5rem;padding:.4rem;border-radius:10px;border:1px solid var(--soft);background:transparent}
+dialog input[type=checkbox]{width:1.4rem;height:1.4rem}
+fieldset{border:0;padding:0;margin:0}
+fieldset:disabled{opacity:.4}
+[hidden]{display:none!important}
+.credit{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:.6rem;color:var(--soft)}
+.credit a{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .8rem;border:1px solid var(--edge);border-radius:99px;background:var(--glass);color:var(--ink);text-decoration:none}
+.credit svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+<main>
+<header><h1>AudioArc</h1><button id="gear" aria-label="Settings">⚙</button></header>
+<div class="credit">Made by
+<a id="github" href="https://github.com/bhuvaneshtu10" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>GitHub</a>
+<a id="instagram" href="https://instagram.com/artistic_btu" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 100 6 3 3 0 000-6z"/></svg>Instagram</a>
+</div>
+<p id="summary"></p>
+
+<section id="spinView">
+  <label class="pick">Field<select id="fields"></select></label>
+  <div class="glass stage">
+    <div class="window" style="isolation:isolate"><div class="reel"><div id="strip"></div></div></div>
+    <div class="row">
+      <button class="primary" id="spin">Spin</button>
+      <button class="primary" id="go" hidden>Start</button>
+    </div>
+  </div>
+</section>
+
+<section id="timerView" class="glass stage" hidden>
+  <p id="phase" aria-live="polite"></p>
+  <h2 id="topic"></h2>
+  <div id="clock"></div>
+  <div class="bar"><span id="fill"></span></div>
+  <div class="row">
+    <button class="primary" id="next"></button>
+    <button id="pause">Pause</button>
+    <button id="quit">Back to topics</button>
+  </div>
+</section>
+</main>
+
+<dialog id="settings" class="glass">
+  <h2>Settings</h2>
+  <label>Prepare before speaking<input type="checkbox" id="usePrep"></label>
+  <fieldset id="prepSet">
+    <label>Preparation minutes<input type="number" id="pm" min="0" max="60"></label>
+    <label>Preparation seconds<input type="number" id="ps" min="0" max="59"></label>
+  </fieldset>
+  <label>Speech minutes<input type="number" id="sm" min="0" max="60"></label>
+  <label>Speech seconds<input type="number" id="ss" min="0" max="59"></label>
+  <label>Beep when time is up<input type="checkbox" id="sound"></label>
+  <div class="row"><button class="primary" id="save">Save settings</button><button id="cancel">Cancel</button></div>
+</dialog>
+
+<script>
+const T={
+"Technology":"Will AI create more jobs than it removes?|Should children have smartphones?|Is privacy dead online?|Self-driving cars on Indian roads|Social media: connection or distraction?|Should everyone learn to code?|The future of online payments|Robots in the home|Is technology making us lazy?|Should AI be regulated?|Video games as a learning tool|Electric vehicles|The internet without ads|Deepfakes and trust|Work from home technology|A gadget you can’t live without|Should data be owned by users?|Space-based internet|3D printing|The death of cash|Smart cities|Cybersecurity for ordinary people|E-books or paper books?|Screen time limits|The next big invention",
+"Science":"Should we colonise Mars?|The most important discovery ever|Is time travel possible?|Why sleep matters|Life on other planets|Genetic editing in humans|Nuclear energy|How vaccines work|The mystery of dreams|Exploring the deep ocean|Should animals be used in research?|Cloning extinct species|Why the sky fascinates us|Science in everyday cooking|The human brain|Renewable energy storage|A scientist you admire|Is space spending worth it?|Antibiotic resistance|Predicting earthquakes|The role of luck in discovery|Water on the Moon|Lab-grown meat|How memory works|Should science have limits?",
+"Business":"What makes a great leader?|Startup or steady job?|The power of a brand|Is the customer always right?|Four-day work week|Teamwork or solo work?|Should interns be paid?|Online shopping vs local shops|How to handle failure in business|Money and happiness|The gig economy|Advertising that works|Should salaries be public?|Family businesses|Why companies fail|Negotiation in daily life|A business you would start|Ethics or profit?|Work-life balance|The value of networking|Cashback and discounts|Personal saving habits|Influencer marketing|Remote teams|Lessons from a street vendor",
+"Society":"Should voting be compulsory?|City life or village life?|The importance of public libraries|Is kindness underrated?|Traffic and civic sense|Gender roles today|Joint families or nuclear families?|Should public transport be free?|The impact of fame|Volunteering|Generation gap|Are we too busy?|Freedom and responsibility|Festivals and community|Food waste at weddings|Respect for manual work|Role of the media|Should tipping end?|Safety for pedestrians|What makes a good neighbour?|Migration to cities|Are heroes necessary?|Peer pressure|Accessibility in public places|One law you would change",
+"Education":"Are exams a fair test?|Should homework be banned?|Online classes vs classrooms|A teacher who changed you|Skills schools should teach|Is a degree necessary?|Learning a new language|Financial literacy in school|School uniforms|Marks or talent?|The value of reading|Sports as a compulsory subject|Learning from mistakes|Should students grade teachers?|Gap years|Coaching centres|Mother tongue in education|Public speaking in school|AI tutors|Group projects|Arts in the curriculum|The ideal school day|Self-learning|Career guidance|Curiosity",
+"Environment":"Ban single-use plastic|Water conservation at home|Climate change and you|Should zoos exist?|Planting trees is not enough|Air pollution in cities|Organic farming|Fast fashion|Saving wildlife|Carpooling|Rainwater harvesting|Who is responsible for clean streets?|Solar power for every home|Noise pollution|E-waste|Protecting our lakes|Eco-friendly festivals|Urban gardening|Growth vs nature|Extreme weather|Composting|Protecting coastlines|Stray animals|A greener school or office|The world in 2050",
+"Health":"Mental health at work|Junk food advertising|Is walking the best exercise?|Stress management|The habit of breakfast|Yoga in modern life|Digital detox|Should sugar be taxed?|Power naps|Home food vs restaurant food|The importance of hydration|Laughter and health|First aid for everyone|Loneliness|Organ donation|Blood donation|Sitting too long|Health apps|Morning person or night owl?|Hobbies and wellbeing|Asking for help|Posture|Outdoor play for children|Preventing illness|Building a good habit",
+"Sports":"Is cricket overshadowing other sports?|What sport teaches us|Should esports be a sport?|A memorable match|Technology in umpiring|Chess and thinking|Winning vs participating|Traditional games|Athletes as role models|Equal pay in sport|Kabaddi’s comeback|Hosting big sporting events|Coaches behind champions|Team spirit|Handling defeat|Sports for girls|Doping|Running a marathon|Indoor or outdoor games?|Fan behaviour|Sports scholarships|The pressure on young players|Your favourite sport|Fitness without a gym|Sportsmanship",
+"Arts & culture":"Music and mood|Are films a mirror of society?|Why stories matter|Preserving local languages|Street food as culture|Is graffiti art?|Classical vs modern music|Museums today|Your favourite festival|Books vs their films|Handicrafts and artisans|Can AI make art?|Dance as expression|Photography everywhere|Comedy and its limits|Folk tales|Theatre in the streaming age|Architecture you love|Fashion and identity|Cooking as art|Letters we no longer write|Travel and culture|Poetry today|Copying vs inspiration|A tradition worth keeping",
+"Personal":"A day you will never forget|Your biggest fear|Advice to your younger self|A person who inspires you|Your dream job|If you had one superpower|The best gift you received|A skill you want to learn|Your hometown|A mistake that taught you|What success means to you|Your perfect weekend|A childhood memory|If money did not matter|Your favourite place|Friendship|A challenge you overcame|Something you changed your mind about|Your morning routine|A book or film that stayed with you|What makes you laugh|A goal for next year|A time you were brave|Three things you value|Your proudest moment"
+};
+const $=id=>document.getElementById(id);
+let S={usePrep:true,prep:60,speech:120,sound:true},field="",topic="",spinning=false,audio;
+try{Object.assign(S,JSON.parse(localStorage.getItem("spinSpeak")))}catch(e){}
+const list=()=>T[field].split("|");
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function summary(){$("summary").textContent=(S.usePrep?`Prepare ${fmt(S.prep)}, then speak ${fmt(S.speech)}.`:`No preparation. Speak ${fmt(S.speech)}.`)}
+function fill(items){$("strip").innerHTML="";items.forEach(t=>{const d=document.createElement("div");d.textContent=t;$("strip").append(d)})}
+function reset(){topic="";$("go").hidden=true;$("spin").textContent="Spin";$("strip").style.cssText="";$("spin").disabled=!field;fill(field?[rand(list()),"Spin to get your topic",rand(list())]:["","Choose a field to begin",""])}
+const hint=new Option("Select a field","");hint.disabled=true;$("fields").add(hint);
+Object.keys(T).forEach(f=>$("fields").add(new Option(f,f)));
+$("fields").value=field;
+$("fields").onchange=e=>{field=e.target.value;reset()};
+
+$("spin").onclick=()=>{
+  const all=list(),pick=rand(all.filter(t=>t!==topic));
+  const items=Array.from({length:32},()=>rand(all));items[30]=pick;fill(items);
+  const still=matchMedia("(prefers-reduced-motion:reduce)").matches,s=$("strip").style,h=$("strip").children[0].offsetHeight;
+  s.transition="none";s.transform="translateY(0)";$("strip").offsetHeight;
+  spinning=true;$("fields").disabled=true;$("spin").disabled=true;$("go").hidden=true;
+  s.transition=still?"none":"transform 3.6s cubic-bezier(.12,.7,.15,1)";s.transform=`translateY(${-29*h}px)`;
+  setTimeout(()=>{spinning=false;$("fields").disabled=false;topic=pick;$("spin").disabled=false;$("spin").textContent="Spin again";$("go").hidden=false},still?0:3700);
+};
+
+let phase,total,left,end,tick;
+function beep(){if(!S.sound||!audio)return;[0,.25,.5].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(audio.destination);o.start(audio.currentTime+d);o.stop(audio.currentTime+d+.15)})}
+function draw(){$("clock").textContent=fmt(Math.ceil(left/1000));$("fill").style.width=(total?100-left/total*100:100)+"%"}
+function run(){clearInterval(tick);end=Date.now()+left;$("pause").textContent="Pause";
+  tick=setInterval(()=>{left=Math.max(0,end-Date.now());draw();if(!left){clearInterval(tick);beep();phase==="prep"?begin("speech"):done()}},200)}
+function begin(p){phase=p;total=left=(p==="prep"?S.prep:S.speech)*1000;
+  $("phase").textContent=p==="prep"?"Prepare your points":"Speak now";
+  $("next").textContent=p==="prep"?"Start speaking now":"Finish speech";$("pause").hidden=false;draw();run()}
+function done(){clearInterval(tick);phase="done";$("phase").textContent="Time to stop. Well spoken!";$("next").textContent="Speak on this again";$("pause").hidden=true}
+const first=()=>begin(S.usePrep&&S.prep?"prep":"speech");
+$("go").onclick=()=>{try{audio=audio||new AudioContext();audio.resume()}catch(e){}
+  $("spinView").hidden=true;$("timerView").hidden=false;$("gear").disabled=true;$("topic").textContent=topic;first()};
+$("next").onclick=()=>phase==="prep"?begin("speech"):phase==="speech"?done():first();
+$("pause").onclick=()=>{if($("pause").textContent==="Pause"){clearInterval(tick);left=Math.max(0,end-Date.now());$("pause").textContent="Resume"}else run()};
+$("quit").onclick=()=>{clearInterval(tick);$("timerView").hidden=true;$("spinView").hidden=false;$("gear").disabled=false};
+
+$("gear").onclick=()=>{$("usePrep").checked=S.usePrep;$("sound").checked=S.sound;$("prepSet").disabled=!S.usePrep;
+  $("pm").value=Math.floor(S.prep/60);$("ps").value=S.prep%60;$("sm").value=Math.floor(S.speech/60);$("ss").value=S.speech%60;$("settings").showModal()};
+$("usePrep").onchange=e=>$("prepSet").disabled=!e.target.checked;
+$("cancel").onclick=()=>$("settings").close();
+$("save").onclick=()=>{const n=(id,max)=>Math.min(max,Math.max(0,Math.floor(+$(id).value||0)));
+  S={usePrep:$("usePrep").checked,sound:$("sound").checked,prep:n("pm",60)*60+n("ps",59),speech:Math.max(10,n("sm",60)*60+n("ss",59))};
+  try{localStorage.setItem("spinSpeak",JSON.stringify(S))}catch(e){}summary();$("settings").close()};
+summary();reset();
+</script>
+</body>
+</html>
