@@ -1,20 +1,56 @@
-AudioArc
+# 🎙️ AudioArc
 
-AudioArc is a web app that helps people practise speaking on the spot. Choose one of 10 fields, spin for a random topic from a bank of 250, then prepare and deliver your speech against a countdown timer.
+### Spin a topic. Beat the clock. Find your voice.
 
-Live demo: https://audioarc-zeta.vercel.app
+Freezing when someone says “say a few words”? AudioArc gives you a random topic and a countdown, so you can practise before it counts.
 
-Features
-10 fields with 25 topics each
-Animated topic spinner
-Adjustable preparation and speech times, with the option to skip preparation
-Pause and resume, and an optional beep when time is up
-Responsive frosted-glass interface with light and dark modes
-Settings saved in the browser
-Built with
+**[▶ Start speaking](https://audioarc-zeta.vercel.app)**
 
-HTML, CSS and JavaScript in a single index.html file, deployed on Vercel.
+---
 
-Run locally
+## How it works
 
-Open index.html in a web browser.
+1. **Pick a field**, from Technology to Personal.
+2. **Spin** for one of 250 topics.
+3. **Prepare**, or skip straight to the mic.
+4. **Speak** until the timer stops you.
+5. **Come back tomorrow** and grow your streak 🔥
+
+## What you get
+
+- ⏱️ **Your pace:** set preparation and speaking times
+- 🔥 **Streaks:** current and longest, with a small celebration
+- 💬 **A daily nudge:** a new line of motivation each day
+- 👤 **Your profile:** most-practised fields and recent topics
+- 🔐 **Easy sign-in:** email or Google
+
+## Screenshots
+
+<p align="center">
+  <img width="720" alt="AudioArc screenshot 1" src="https://github.com/user-attachments/assets/347ff93d-e1b8-407a-9fe6-3fee6a974e82" />
+</p>
+
+<p align="center">
+  <img width="600" alt="AudioArc screenshot 2" src="https://github.com/user-attachments/assets/2b9af6d2-de00-4907-9e97-6d17e6e6f2f5" />
+</p>
+
+<p align="center">
+  <img width="350" alt="AudioArc screenshot 3" src="https://github.com/user-attachments/assets/504e90c5-a17a-4b1c-9005-ce11c54fd782" />
+</p>
+
+## Built with
+
+HTML, CSS, JavaScript, Supabase (sign-in and streaks) and Vercel.
+
+## Run it locally
+
+```bash
+git clone https://github.com/bhuvaneshtu10/AudioArc.git
+cd AudioArc
+python3 -m http.server 3000
+```
+
+Then open `http://localhost:3000`. To sign in locally, add that address to the allowed redirect URLs in Supabase.
+
+## Made by
+[BTU](https://instagram.com/artistic_btu)
