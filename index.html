@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AudioArc</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#e9eaff;--ink:#1c1840;--soft:#514d78;--glass:rgba(255,255,255,.45);--edge:rgba(255,255,255,.8);--a:#ff7a8a;--b:#38c6c0;--c:#8b7bff;--btn:#2b2366;--btnink:#fff;--sheet:rgba(245,244,255,.92);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141033;--ink:#f4f2ff;--soft:#bbb6e0;--glass:rgba(255,255,255,.09);--edge:rgba(255,255,255,.2);--a:#d9456b;--b:#14857f;--c:#5b45d6;--btn:#ffd36e;--btnink:#241a00;--sheet:rgba(34,28,76,.94)}}
@@ -57,12 +57,26 @@ fieldset:disabled{opacity:.4}
 </style>
 </head>
 <body>
+  <!-- Auth Bar -->
+<div id="authBar" style="display:flex; gap:8px; justify-content:flex-end; align-items:center; padding:10px 16px; flex-wrap:wrap;">
+  <div id="loggedOutView" style="display:flex; gap:6px; flex-wrap:wrap;">
+    <input id="authEmail" type="email" placeholder="Email" style="padding:6px 10px; border-radius:6px; border:1px solid #444;">
+    <input id="authPassword" type="password" placeholder="Password (min 6 chars)" style="padding:6px 10px; border-radius:6px; border:1px solid #444;">
+    <button type="button" onclick="handleLogIn()" style="padding:6px 12px; border-radius:6px; cursor:pointer;">Log In</button>
+    <button type="button" onclick="handleSignUp()" style="padding:6px 12px; border-radius:6px; cursor:pointer;">Sign Up</button>
+  </div>
+  <div id="loggedInView" style="display:none; gap:10px; align-items:center;">
+    <span id="userEmailDisplay" style="font-size:14px;"></span>
+    <button type="button" onclick="handleLogOut()" style="padding:6px 12px; border-radius:6px; cursor:pointer;">Log Out</button>
+  </div>
+</div>
+
 <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
 <header><h1>AudioArc</h1><button id="gear" aria-label="Settings">⚙</button></header>
 <div class="credit">Made by
-<a id="github" href="https://github.com/bhuvaneshtu10" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>GitHub</a>
-<a id="instagram" href="https://instagram.com/artistic_btu" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 100 6 3 3 0 000-6z"/></svg>Instagram</a>
+<a id="github" href="https://github.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>GitHub</a>
+<a id="instagram" href="https://instagram.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 100 6 3 3 0 000-6z"/></svg>Instagram</a>
 </div>
 <p id="summary"></p>
 
@@ -164,6 +178,44 @@ $("save").onclick=()=>{const n=(id,max)=>Math.min(max,Math.max(0,Math.floor(+$(i
   S={usePrep:$("usePrep").checked,sound:$("sound").checked,prep:n("pm",60)*60+n("ps",59),speech:Math.max(10,n("sm",60)*60+n("ss",59))};
   try{localStorage.setItem("spinSpeak",JSON.stringify(S))}catch(e){}summary();$("settings").close()};
 summary();reset();
+</script>
+<script src="https://jsdelivr.net"></script>
+<script>
+  const supabaseUrl = 'https://supabase.co'
+  const supabaseKey = 'sb_publishable_ujrceNVRmvWG0Ue1yLEddg_Cxi4Dkrl'
+  const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey)
+
+  async function handleSignUp() {
+    const email = document.getElementById('authEmail').value.trim()
+    const password = document.getElementById('authPassword').value
+    const { error } = await supabaseClient.auth.signUp({ email, password })
+    if (error) alert('Sign Up Error: ' + error.message)
+    else alert('Account created! You are logged in.')
+  }
+
+  async function handleLogIn() {
+    const email = document.getElementById('authEmail').value.trim()
+    const password = document.getElementById('authPassword').value
+    const { error } = await supabaseClient.auth.signInWithPassword({ email, password })
+    if (error) alert('Login Error: ' + error.message)
+  }
+
+  async function handleLogOut() {
+    await supabaseClient.auth.signOut()
+  }
+
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    const loggedOutView = document.getElementById('loggedOutView')
+    const loggedInView = document.getElementById('loggedInView')
+    if (session && session.user) {
+      loggedOutView.style.display = 'none'
+      loggedInView.style.display = 'flex'
+      document.getElementById('userEmailDisplay').textContent = 'Signed in as: ' + session.user.email
+    } else {
+      loggedOutView.style.display = 'flex'
+      loggedInView.style.display = 'none'
+    }
+  })
 </script>
 </body>
 </html>
