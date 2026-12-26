@@ -58,14 +58,13 @@ fieldset:disabled{opacity:.4}
 </head>
 <body>
 <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
-<main>
+<main hidden>
 <header><h1>AudioArc</h1>
-<a style="margin-left:auto;color:inherit;font-weight:650" id="login" href="/auth.html">Sign in</a>
-<button id="logout" style="margin-left:auto" hidden>Sign out</button>
-<button id="gear" aria-label="Settings">⚙</button></header><div id="account" role="status" style="text-align:right;overflow-wrap:anywhere"></div>
+<button id="logout" style="margin-left:auto">Sign out</button>
+<button id="gear" aria-label="Settings">⚙</button></header><h2 id="account" role="status" style="margin:.8rem 0 0;overflow-wrap:anywhere"></h2>
 <div class="credit">Made by
-<a id="github" href="https://github.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>GitHub</a>
-<a id="instagram" href="https://instagram.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 100 6 3 3 0 000-6z"/></svg>Instagram</a>
+<a id="github" href="https://github.com/bhuvaneshtu10" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>GitHub</a>
+<a id="instagram" href="https://instagram.com/artistic_btu" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 100 6 3 3 0 000-6z"/></svg>Instagram</a>
 </div>
 <p id="summary"></p>
 
@@ -171,11 +170,14 @@ summary();reset();
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/client.js"></script>
 <script>
+if (!supabaseClient) location.replace("/auth.html")
 if (supabaseClient) {
   supabaseClient.auth.onAuthStateChange((event, session) => {
-    $("login").hidden = !!session
-    $("logout").hidden = !session
-    $("account").textContent = session ? session.user.email : ""
+    if (!session) return location.replace("/auth.html")
+    const user = session.user
+    const name = user.user_metadata?.username || user.email.split("@")[0]
+    $("account").textContent = "Welcome, " + name
+    document.querySelector("main").hidden = false
   })
   $("logout").onclick = async () => {
     const {error} = await supabaseClient.auth.signOut({scope:"local"})

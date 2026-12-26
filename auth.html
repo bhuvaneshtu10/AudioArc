@@ -14,6 +14,7 @@ h1{margin:18px 0 22px;letter-spacing:-1px;font-size:30px}
 button,input{font:inherit;color:inherit;width:100%;border:1px solid #cbc9df;border-radius:12px;padding:12px;background:white}
 button{font-weight:650;cursor:pointer}button:hover{filter:brightness(.96)}
 button:disabled{opacity:.65;cursor:wait}
+[hidden]{display:none!important}
 label{display:block;text-align:left;font-size:14px;font-weight:600;margin-bottom:16px}
 input{display:block;font-weight:400;font-size:16px;margin-top:5px}
 :focus-visible{outline:3px solid #7565df;outline-offset:2px}
@@ -33,13 +34,13 @@ footer,#status{font-size:14px;margin-top:18px}
 <button id="google" disabled><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M23 12q0-1-.2-2H12v4.5h6.2q-.5 2-2.3 3.2l3.7 2.8Q23 17.5 23 12"/><path fill="#34a853" d="M19.6 20.5 16 17.6A7 7 0 0 1 5.5 14L1.7 17a11.5 11.5 0 0 0 17.9 3.5"/><path fill="#fbbc05" d="M5.5 14a7 7 0 0 1 0-4L1.7 7a11.5 11.5 0 0 0 0 10"/><path fill="#ea4335" d="M1.7 7l3.8 3A7 7 0 0 1 16.6 7L20 3.6A11.5 11.5 0 0 0 1.7 7"/></svg>Continue with Google</button>
 <div class="sep"><hr>or use email<hr></div>
 <form id="credentials" method="post">
+<label id="namefield" hidden>Username<input id="username" minlength="3" maxlength="30" autocomplete="nickname" placeholder="Your display name"></label>
 <label>Email address<input id="email" type="email" required autocomplete="username" placeholder="you@example.com"></label>
 <label>Password<input id="password" type="password" required autocomplete="current-password"></label>
 <button id="submit" disabled>Sign in</button>
 </form>
 <div role="status" id="status">Connecting…</div>
-<footer><span id="prompt">New to AudioArc?</span> <button id="toggle" disabled>Create account</button>
-<div><a href="/">Continue as guest</a></div></footer>
+<footer><span id="prompt">New to AudioArc?</span> <button id="toggle" disabled>Create account</button></footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/client.js"></script>
@@ -69,6 +70,8 @@ el('toggle').onclick = () => {
   el('password').autocomplete = signup ? 'new-password' : 'current-password'
   el('password').minLength = signup ? 6 : 1
   el('password').value = ''
+  el('namefield').hidden = !signup
+  el('username').required = signup
   message('')
 }
 async function run(action) {
@@ -83,8 +86,10 @@ el('credentials').onsubmit = event => {
   run(async () => {
     const email = el('email').value.trim()
     const password = el('password').value
+    const username = el('username').value.trim()
+    if (signup && username.length < 3) throw new Error('Enter a username with at least 3 characters.')
     const {data,error} = signup
-      ? await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:redirectTo}})
+      ? await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:redirectTo,data:{username}}})
       : await supabaseClient.auth.signInWithPassword({email,password})
     if (error) throw error
     if (!data.session) {
