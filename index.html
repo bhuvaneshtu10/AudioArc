@@ -60,8 +60,8 @@ fieldset:disabled{opacity:.4}
   <!-- Auth Bar -->
 <div id="authBar" style="display:flex; gap:8px; justify-content:flex-end; align-items:center; padding:10px 16px; flex-wrap:wrap;">
   <div id="loggedOutView" style="display:flex; gap:6px; flex-wrap:wrap;">
-    <input id="authEmail" type="email" placeholder="Email" style="padding:6px 10px; border-radius:6px; border:1px solid #444;">
-    <input id="authPassword" type="password" placeholder="Password (min 6 chars)" style="padding:6px 10px; border-radius:6px; border:1px solid #444;">
+    <input id="authEmail" type="email" placeholder="Email" style="background:#fff;color:#171725;padding:6px 10px; border-radius:6px; border:1px solid #444;">
+    <input id="authPassword" type="password" placeholder="Password (min 6 chars)" style="background:#fff;color:#171725;padding:6px 10px; border-radius:6px; border:1px solid #444;">
     <button type="button" onclick="handleLogIn()" style="padding:6px 12px; border-radius:6px; cursor:pointer;">Log In</button>
     <button type="button" onclick="handleSignUp()" style="padding:6px 12px; border-radius:6px; cursor:pointer;">Sign Up</button>
   </div>
@@ -179,18 +179,18 @@ $("save").onclick=()=>{const n=(id,max)=>Math.min(max,Math.max(0,Math.floor(+$(i
   try{localStorage.setItem("spinSpeak",JSON.stringify(S))}catch(e){}summary();$("settings").close()};
 summary();reset();
 </script>
-<script src="https://jsdelivr.net"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  const supabaseUrl = 'https://supabase.co'
+  const supabaseUrl = 'https://diijxxjpffeahyectdnw.supabase.co'
   const supabaseKey = 'sb_publishable_ujrceNVRmvWG0Ue1yLEddg_Cxi4Dkrl'
-  const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey)
+  const supabaseClient = window.supabase?.createClient(supabaseUrl, supabaseKey)
 
   async function handleSignUp() {
     const email = document.getElementById('authEmail').value.trim()
     const password = document.getElementById('authPassword').value
-    const { error } = await supabaseClient.auth.signUp({ email, password })
+    const { data, error } = await supabaseClient.auth.signUp({ email, password, options: {emailRedirectTo: 'https://audioarc-zeta.vercel.app/' } })
     if (error) alert('Sign Up Error: ' + error.message)
-    else alert('Account created! You are logged in.')
+    else if (!data.session) alert('Check your email for a confirmation link. If already registered, log in.')
   }
 
   async function handleLogIn() {
@@ -201,13 +201,17 @@ summary();reset();
   }
 
   async function handleLogOut() {
-    await supabaseClient.auth.signOut()
+    const {error} = await supabaseClient.auth.signOut()
+    if (error) alert(error.message)
   }
 
-  supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (!supabaseClient) {
+    document.getElementById("loggedOutView").textContent = "Login unavailable. Check your connection and refresh."
+  } else supabaseClient.auth.onAuthStateChange((event, session) => {
     const loggedOutView = document.getElementById('loggedOutView')
     const loggedInView = document.getElementById('loggedInView')
     if (session && session.user) {
+      document.getElementById("authPassword").value = ""
       loggedOutView.style.display = 'none'
       loggedInView.style.display = 'flex'
       document.getElementById('userEmailDisplay').textContent = 'Signed in as: ' + session.user.email
