@@ -8,21 +8,39 @@ Freezing when someone says “say a few words”? AudioArc gives you a random to
 
 ---
 
+## System Architecture
+
+<img width="2254" height="1284" alt="image" src="https://github.com/user-attachments/assets/7ca7cce8-5931-4a29-81ec-fc6807b9f680" />
+
+
+## Forder Structure
+```
+AudioArc/
+├── index.html             # Main page, topic generator, spinning animation and speech timer
+├── auth.html              # Email/password login, registration and Google OAuth
+├── profile.html           # User profile, practice history and speech statistics
+├── styles.css             # Shared styling, glassmorphism, responsive layout and themes
+├── app.js                 # Session management, username, progress tracking and profile logic
+├── client.js              # Supabase client initialization and API configuration
+├── package.json           # JavaScript dependencies and Supabase SDK
+├── package-lock.json      # Dependency versions and installation consistency
+└── README.md              # Project overview, features and usage instructions
+```
 ## How it works
 
 1. **Pick a field**, from Technology to Personal.
 2. **Spin** for one of 250 topics.
 3. **Prepare**, or skip straight to the mic.
 4. **Speak** until the timer stops you.
-5. **Come back tomorrow** and grow your streak 🔥
+5. **Come back tomorrow** and grow your streak 
 
 ## What you get
 
-- ⏱️ **Your pace:** set preparation and speaking times
-- 🔥 **Streaks:** current and longest, with a small celebration
-- 💬 **A daily nudge:** a new line of motivation each day
-- 👤 **Your profile:** most-practised fields and recent topics
-- 🔐 **Easy sign-in:** email or Google
+- **Your pace:** set preparation and speaking times
+- **Streaks:** current and longest, with a small celebration
+- **A daily nudge:** a new line of motivation each day
+- **Your profile:** most-practised fields and recent topics
+- **Easy sign-in:** email or Google
 
 ## Screenshots
 
